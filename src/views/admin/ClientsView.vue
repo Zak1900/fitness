@@ -1,8 +1,8 @@
 <template>
   <div class="clients-page">
-    <!-- Детальная страница клиента -->
+    <!-- Детальная страница / профиль клиента -->
     <div v-if="selectedClient" class="client-profile">
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <button type="button" class="back-link" @click="selectedClient = null">
           ← {{ selectedClient.name }}
         </button>
@@ -17,26 +17,29 @@
         </div>
       </div>
 
-      <div class="panel-card mb-3">
+      <div class="panel-card profile-header-card mb-4">
         <div class="row g-3 align-items-center">
           <div class="col-12 col-lg-6 d-flex align-items-center gap-3">
             <div class="profile-avatar">{{ getInitials(selectedClient.name) }}</div>
             <div>
-              <div class="fw-bold fs-5 text-uppercase">{{ selectedClient.name }}</div>
-              <div class="text-secondary small">+992 {{ selectedClient.phone }}</div>
+              <div class="profile-name text-uppercase">{{ selectedClient.name }}</div>
+              <div class="text-secondary">+992 {{ selectedClient.phone }}</div>
+              <span :class="['status-badge', 'small', selectedClient.status.toLowerCase()]">
+                Статус: {{ selectedClient.status }}
+              </span>
             </div>
           </div>
           <div class="col-4 col-lg-2">
             <div class="text-secondary small">Возраст</div>
-            <div class="fw-semibold">{{ selectedClient.age || 25 }}</div>
+            <div class="profile-metric">{{ selectedClient.age || 25 }}</div>
           </div>
           <div class="col-4 col-lg-2">
             <div class="text-secondary small">Рост</div>
-            <div class="fw-semibold">{{ selectedClient.height || 170 }}</div>
+            <div class="profile-metric">{{ selectedClient.height || 170 }}</div>
           </div>
           <div class="col-4 col-lg-2">
             <div class="text-secondary small">Вес</div>
-            <div class="fw-semibold">{{ selectedClient.weight || 60 }}</div>
+            <div class="profile-metric">{{ selectedClient.weight || 60 }}</div>
           </div>
         </div>
       </div>
@@ -44,45 +47,45 @@
       <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
           <div class="panel-card h-100">
-            <div class="text-secondary small mb-1">Курсы групповые</div>
-            <div class="fw-semibold lime-text">Кардио нагрузки</div>
+            <div class="profile-stat-label mb-1">Курсы групповые</div>
+            <div class="fw-semibold fs-5 lime-text">Кардио нагрузки</div>
           </div>
         </div>
         <div class="col-6 col-md-3">
           <div class="panel-card h-100">
-            <div class="text-secondary small mb-1">Абонемент</div>
-            <div class="fs-4 fw-bold">{{ selectedClient.subscriptionCount }}</div>
+            <div class="profile-stat-label mb-1">Абонемент</div>
+            <div class="profile-stat-num">{{ selectedClient.subscriptionCount }}</div>
           </div>
         </div>
         <div class="col-6 col-md-3">
           <div class="panel-card h-100">
-            <div class="text-secondary small mb-1">Танцы</div>
-            <div class="fs-4 fw-bold">18</div>
+            <div class="profile-stat-label mb-1">Танцы</div>
+            <div class="profile-stat-num">18</div>
           </div>
         </div>
         <div class="col-6 col-md-3">
           <div class="panel-card h-100">
-            <div class="text-secondary small mb-1">Массаж</div>
-            <div class="fs-4 fw-bold">15</div>
+            <div class="profile-stat-label mb-1">Массаж</div>
+            <div class="profile-stat-num">15</div>
           </div>
         </div>
       </div>
 
       <!-- Блок Карты -->
       <div class="panel-card mb-4">
-        <h2 class="h6 fw-bold mb-3">Карты</h2>
+        <h2 class="profile-section-title mb-3">Карты</h2>
         <div class="row g-3">
           <div class="col-12 col-md-6">
-            <div class="bonus-card bronze-card">
+            <div class="bonus-card bronze-card h-100">
               <div class="fw-bold fs-5 bronze-title">{{ selectedClient.status.toUpperCase() }}</div>
-              <div class="fw-bold fs-4 my-1">500 TJS</div>
+              <div class="fw-bold fs-3 my-1">500 TJS</div>
               <div class="small text-secondary text-uppercase mt-3">{{ selectedClient.name }}</div>
               <div class="small text-secondary">+992 {{ selectedClient.phone }}</div>
             </div>
           </div>
           <div class="col-12 col-md-6">
-            <div class="bonus-card dark-card">
-              <div class="fw-bold fs-5 lime-text">20 БОНУСОВ</div>
+            <div class="bonus-card dark-card h-100">
+              <div class="fw-bold fs-4 lime-text">20 БОНУСОВ</div>
               <div class="small text-secondary text-uppercase mt-4">{{ selectedClient.name }}</div>
             </div>
           </div>
@@ -92,8 +95,8 @@
       <!-- Блок Тренировки -->
       <div class="panel-card">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-          <h2 class="h6 fw-bold m-0">Тренировки</h2>
-          <div class="d-flex align-items-center gap-3 small">
+          <h2 class="profile-section-title m-0">Тренировки</h2>
+          <div class="d-flex align-items-center gap-3">
             <span class="text-secondary">Урок 5</span>
             <span class="lime-text fw-semibold">‹ Октябрь ›</span>
           </div>
@@ -101,10 +104,10 @@
 
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div class="kcal-ring">
-            <div class="fw-bold fs-5">652</div>
+            <div class="fw-bold fs-4">652</div>
             <div class="small text-secondary">ккал</div>
           </div>
-          <div class="small text-secondary">
+          <div class="text-secondary">
             Кардио нагрузки, Группа · Абонемент: 12 · Осталось: 6
           </div>
         </div>
@@ -113,7 +116,7 @@
 
     <!-- Список клиентов или заблокированных -->
     <template v-else>
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div class="d-flex align-items-center gap-2">
           <button
               v-if="showBlockedOnly"
@@ -123,60 +126,70 @@
           >
             ← Заблокированные
           </button>
+          <h1 v-else class="clients-page-title m-0">Клиенты</h1>
         </div>
 
         <button
             v-if="!showBlockedOnly"
             type="button"
-            class="btn-lime ms-auto"
+            class="btn-lime add-client-btn"
             @click="showAddModal = true"
         >
           Добавить
         </button>
       </div>
 
-      <!-- KPI-карточки -->
-      <div v-if="!showBlockedOnly" class="row g-3 mb-3">
-        <div class="col-12 col-sm-6 col-lg-4">
-          <div class="panel-card h-100">
-            <div class="text-secondary small mb-2">Новые пользователи</div>
-            <div class="fs-3 fw-bold mb-2">{{ hasData ? '35 620' : '0' }}</div>
-            <span class="trend-pill" v-if="hasData">+12% от предыдущего периода</span>
+      <!-- KPI-карточки по макету Figma -->
+      <div v-if="!showBlockedOnly" class="row g-3 mb-4">
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="panel-card kpi-figma-card">
+            <div class="kpi-figma-title">Новые пользователи</div>
+            <div class="kpi-figma-num">{{ hasData ? '35620' : '0' }}</div>
+            <span class="trend-badge trend-up" v-if="hasData">↑ 10% от предыдущего периода</span>
+            <span class="trend-badge trend-neutral" v-else>↑↓ 0% от предыдущего периода</span>
           </div>
         </div>
-        <div class="col-12 col-sm-6 col-lg-4">
-          <div class="panel-card h-100">
-            <div class="text-secondary small mb-2">Абонемент</div>
-            <div class="fs-3 fw-bold mb-2">{{ hasData ? '340' : '0' }}</div>
-            <span class="trend-pill" v-if="hasData">+8% от предыдущего периода</span>
+
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="panel-card kpi-figma-card">
+            <div class="kpi-figma-title">Абонемент</div>
+            <div class="kpi-figma-num">{{ hasData ? '340' : '0' }}</div>
+            <span class="trend-badge trend-up" v-if="hasData">↑ 15% от предыдущего периода</span>
+            <span class="trend-badge trend-neutral" v-else>↑↓ 0% от предыдущего периода</span>
           </div>
         </div>
-        <div class="col-12 col-sm-6 col-lg-4">
-          <div class="panel-card h-100">
-            <div class="text-secondary small mb-2">Курсы индивидуальные</div>
-            <div class="fs-3 fw-bold mb-2">{{ hasData ? '520' : '0' }}</div>
-            <span class="trend-pill" v-if="hasData">+6% от предыдущего периода</span>
+
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="panel-card kpi-figma-card">
+            <div class="kpi-figma-title">Курсы индивидуальные</div>
+            <div class="kpi-figma-num">{{ hasData ? '520' : '0' }}</div>
+            <span class="trend-badge trend-up" v-if="hasData">↑ 15% от предыдущего периода</span>
+            <span class="trend-badge trend-neutral" v-else>↑↓ 0% от предыдущего периода</span>
           </div>
         </div>
-        <div class="col-12 col-sm-6">
-          <div class="panel-card h-100">
-            <div class="text-secondary small mb-2">Курсы групповые</div>
-            <div class="fs-3 fw-bold mb-2">{{ hasData ? '489' : '0' }}</div>
-            <span class="trend-pill" v-if="hasData">+5% от предыдущего периода</span>
+
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="panel-card kpi-figma-card">
+            <div class="kpi-figma-title">Курсы групповые</div>
+            <div class="kpi-figma-num">{{ hasData ? '489' : '0' }}</div>
+            <span class="trend-badge trend-down" v-if="hasData">↓ -5% от предыдущего периода</span>
+            <span class="trend-badge trend-neutral" v-else>↑↓ 0% от предыдущего периода</span>
           </div>
         </div>
-        <div class="col-12 col-sm-6">
-          <div class="panel-card h-100">
-            <div class="text-secondary small mb-2">Услуги</div>
-            <div class="fs-3 fw-bold mb-2">{{ hasData ? '15 022' : '0' }}</div>
-            <span class="trend-pill" v-if="hasData">+14% от предыдущего периода</span>
+
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="panel-card kpi-figma-card">
+            <div class="kpi-figma-title">Услуги</div>
+            <div class="kpi-figma-num">{{ hasData ? '15022' : '0' }}</div>
+            <span class="trend-badge trend-down" v-if="hasData">↓ 10% от предыдущего периода</span>
+            <span class="trend-badge trend-neutral" v-else>↑↓ 0% от предыдущего периода</span>
           </div>
         </div>
       </div>
 
       <!-- Поиск, фильтр заблокированных и таблица -->
       <div class="panel-card">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
           <input
               v-model="searchQuery"
               type="text"
@@ -213,12 +226,12 @@
                 class="client-row"
                 @click="selectedClient = client"
             >
-              <td v-html="highlightMatch(client.name)"></td>
+              <td class="client-name-cell" v-html="highlightMatch(client.name)"></td>
               <td class="text-secondary" v-html="highlightMatch(client.phone)"></td>
               <td>
-                <span :class="['status-badge', client.status.toLowerCase()]">
-                  {{ client.status }}
-                </span>
+                  <span :class="['status-badge', client.status.toLowerCase()]">
+                    {{ client.status }}
+                  </span>
               </td>
               <td>
                 <span class="count-dot lime">{{ client.subscriptionCount }}</span>
@@ -228,13 +241,13 @@
               </td>
               <td>
                 <div class="d-flex gap-1">
-                  <span
-                      v-for="(badge, idx) in client.serviceBadges"
-                      :key="idx"
-                      :class="['count-dot', badge.color]"
-                  >
-                    {{ badge.value }}
-                  </span>
+                    <span
+                        v-for="(badge, idx) in client.serviceBadges"
+                        :key="idx"
+                        :class="['count-dot', badge.color]"
+                    >
+                      {{ badge.value }}
+                    </span>
                 </div>
               </td>
             </tr>
@@ -698,11 +711,75 @@ export default {
   color: #ffffff;
 }
 
+.clients-page-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  color: #ffffff;
+}
+
+.add-client-btn {
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .panel-card {
   background: #141614;
   border: 1px solid #222522;
   border-radius: 16px;
-  padding: 20px;
+  padding: 24px 28px;
+}
+
+.kpi-figma-card {
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.kpi-figma-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.kpi-figma-num {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  color: #ffffff;
+  margin: 14px 0;
+}
+
+.trend-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  width: fit-content;
+}
+
+.trend-up {
+  background: rgba(34, 197, 94, 0.16);
+  color: #22c55e;
+}
+
+.trend-down {
+  background: rgba(239, 68, 68, 0.18);
+  color: #ef4444;
+}
+
+.trend-neutral {
+  background: #1f221f;
+  color: #6b7280;
 }
 
 .lime-text {
@@ -745,19 +822,10 @@ export default {
   background: none;
   border: none;
   color: #ffffff;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 700;
   padding: 0;
   cursor: pointer;
-}
-
-.trend-pill {
-  display: inline-block;
-  background: rgba(200, 255, 0, 0.12);
-  color: #c8ff00;
-  font-size: 11px;
-  padding: 3px 8px;
-  border-radius: 6px;
 }
 
 .search-input {
@@ -765,34 +833,42 @@ export default {
   border: 1px solid #262926;
   color: #ffffff;
   border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 13px;
-  min-width: 240px;
+  padding: 9px 14px;
+  font-size: 14px;
+  min-width: 260px;
 }
 
 .link-muted {
   background: none;
   border: none;
   color: #9ca3af;
-  font-size: 12px;
+  font-size: 13px;
   text-decoration: underline;
   cursor: pointer;
 }
 
 .clients-table th {
-  color: #9ca3af;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 10px 12px;
+  color: #ffffff;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  padding: 14px 16px;
   border-bottom: 1px solid #222522;
   white-space: nowrap;
 }
 
 .clients-table td {
-  padding: 12px;
+  padding: 16px;
   border-bottom: 1px solid #1b1e1b;
-  font-size: 13px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
   white-space: nowrap;
+}
+
+.client-name-cell {
+  color: #ffffff;
 }
 
 .client-row {
@@ -830,11 +906,11 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -876,12 +952,13 @@ export default {
 }
 
 .profile-avatar {
-  width: 52px;
-  height: 52px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   background: #232722;
   border: 1px solid #c8ff00;
   color: #c8ff00;
+  font-size: 18px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -889,9 +966,35 @@ export default {
   flex-shrink: 0;
 }
 
+.profile-name {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.profile-metric {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.profile-stat-label {
+  font-size: 15px;
+  color: #9ca3af;
+}
+
+.profile-stat-num {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.profile-section-title {
+  font-size: 22px;
+  font-weight: 600;
+}
+
 .bonus-card {
   border-radius: 14px;
-  padding: 18px;
+  padding: 20px;
   border: 1px solid #2b2f2b;
 }
 
@@ -904,8 +1007,8 @@ export default {
 }
 
 .kcal-ring {
-  width: 78px;
-  height: 78px;
+  width: 82px;
+  height: 82px;
   border-radius: 50%;
   border: 5px solid #f97316;
   display: flex;
