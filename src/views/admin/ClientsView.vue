@@ -848,27 +848,28 @@ export default {
 }
 
 .clients-table th {
-  color: #ffffff;
+  color: #9ca3af;
   font-family: 'Montserrat', sans-serif;
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 600;
-  padding: 14px 16px;
+  padding: 11px 14px;
   border-bottom: 1px solid #222522;
   white-space: nowrap;
 }
 
 .clients-table td {
-  padding: 16px;
+  padding: 12px 14px;
   border-bottom: 1px solid #1b1e1b;
   font-family: 'Montserrat', sans-serif;
-  font-size: 22px;
+  font-size: 15px;
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.3;
   white-space: nowrap;
 }
 
 .client-name-cell {
   color: #ffffff;
+  font-size: 15px;
 }
 
 .client-row {
@@ -906,11 +907,11 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 26px;
-  height: 26px;
-  padding: 0 7px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 

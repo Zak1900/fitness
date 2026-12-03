@@ -445,22 +445,7 @@
             </div>
 
             <!-- Нижние кнопки действий -->
-            <div class="schedule-bottom-actions d-flex flex-wrap justify-content-end gap-3 mt-4">
-              <button
-                  type="button"
-                  class="btn-outline-lime"
-                  @click="notify('Курс выбран для переноса')"
-              >
-                Перенести курс
-              </button>
-              <button
-                  type="button"
-                  class="btn-outline-lime"
-                  @click="notify('Все курсы перенесены')"
-              >
-                Перенести все курсы
-              </button>
-            </div>
+
           </section>
         </template>
 
@@ -516,7 +501,27 @@
     </div>
 
     <div v-if="toastMessage" class="toast-box">{{ toastMessage }}</div>
+
+    <div class="container">
+    <div class="schedule-bottom-actions d-flex flex-wrap justify-content-end gap-3 mt-4">
+      <button
+          type="button"
+          class="btn-outline-lime"
+          @click="notify('Курс выбран для переноса')"
+      >
+        Перенести курс
+      </button>
+      <button
+          type="button"
+          class="btn-outline-lime"
+          @click="notify('Все курсы перенесены')"
+      >
+        Перенести все курсы
+      </button>
+    </div>
+    </div>
   </div>
+
 </template>
 
 <script>
@@ -912,7 +917,7 @@ export default {
 }
 
 .schedule-card {
-  min-height: 1031px;
+  min-height: 900px;
 }
 
 .schedule-title {
