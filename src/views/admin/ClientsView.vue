@@ -1,118 +1,14 @@
 <template>
   <div class="clients-page">
-    <!-- Детальная страница / профиль клиента -->
-    <div v-if="selectedClient" class="client-profile">
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-        <button type="button" class="back-link" @click="selectedClient = null">
-          ← {{ selectedClient.name }}
-        </button>
-
-        <div class="d-flex flex-wrap gap-2">
-          <button type="button" class="btn-lime" @click="openAddModalForClient">
-            + Добавить услугу
-          </button>
-          <button type="button" class="btn-dark-outline" @click="toggleBlockClient(selectedClient)">
-            {{ selectedClient.blocked ? 'Разблокировать' : 'Заблокировать' }}
-          </button>
-        </div>
-      </div>
-
-      <div class="panel-card profile-header-card mb-4">
-        <div class="row g-3 align-items-center">
-          <div class="col-12 col-lg-6 d-flex align-items-center gap-3">
-            <div class="profile-avatar">{{ getInitials(selectedClient.name) }}</div>
-            <div>
-              <div class="profile-name text-uppercase">{{ selectedClient.name }}</div>
-              <div class="text-secondary">+992 {{ selectedClient.phone }}</div>
-              <span :class="['status-badge', 'small', selectedClient.status.toLowerCase()]">
-                Статус: {{ selectedClient.status }}
-              </span>
-            </div>
-          </div>
-          <div class="col-4 col-lg-2">
-            <div class="text-secondary small">Возраст</div>
-            <div class="profile-metric">{{ selectedClient.age || 25 }}</div>
-          </div>
-          <div class="col-4 col-lg-2">
-            <div class="text-secondary small">Рост</div>
-            <div class="profile-metric">{{ selectedClient.height || 170 }}</div>
-          </div>
-          <div class="col-4 col-lg-2">
-            <div class="text-secondary small">Вес</div>
-            <div class="profile-metric">{{ selectedClient.weight || 60 }}</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-          <div class="panel-card h-100">
-            <div class="profile-stat-label mb-1">Курсы групповые</div>
-            <div class="fw-semibold fs-5 lime-text">Кардио нагрузки</div>
-          </div>
-        </div>
-        <div class="col-6 col-md-3">
-          <div class="panel-card h-100">
-            <div class="profile-stat-label mb-1">Абонемент</div>
-            <div class="profile-stat-num">{{ selectedClient.subscriptionCount }}</div>
-          </div>
-        </div>
-        <div class="col-6 col-md-3">
-          <div class="panel-card h-100">
-            <div class="profile-stat-label mb-1">Танцы</div>
-            <div class="profile-stat-num">18</div>
-          </div>
-        </div>
-        <div class="col-6 col-md-3">
-          <div class="panel-card h-100">
-            <div class="profile-stat-label mb-1">Массаж</div>
-            <div class="profile-stat-num">15</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Блок Карты -->
-      <div class="panel-card mb-4">
-        <h2 class="profile-section-title mb-3">Карты</h2>
-        <div class="row g-3">
-          <div class="col-12 col-md-6">
-            <div class="bonus-card bronze-card h-100">
-              <div class="fw-bold fs-5 bronze-title">{{ selectedClient.status.toUpperCase() }}</div>
-              <div class="fw-bold fs-3 my-1">500 TJS</div>
-              <div class="small text-secondary text-uppercase mt-3">{{ selectedClient.name }}</div>
-              <div class="small text-secondary">+992 {{ selectedClient.phone }}</div>
-            </div>
-          </div>
-          <div class="col-12 col-md-6">
-            <div class="bonus-card dark-card h-100">
-              <div class="fw-bold fs-4 lime-text">20 БОНУСОВ</div>
-              <div class="small text-secondary text-uppercase mt-4">{{ selectedClient.name }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Блок Тренировки -->
-      <div class="panel-card">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-          <h2 class="profile-section-title m-0">Тренировки</h2>
-          <div class="d-flex align-items-center gap-3">
-            <span class="text-secondary">Урок 5</span>
-            <span class="lime-text fw-semibold">‹ Октябрь ›</span>
-          </div>
-        </div>
-
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <div class="kcal-ring">
-            <div class="fw-bold fs-4">652</div>
-            <div class="small text-secondary">ккал</div>
-          </div>
-          <div class="text-secondary">
-            Кардио нагрузки, Группа · Абонемент: 12 · Осталось: 6
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- Детальный профиль клиента в отдельном view -->
+    <ClientProfileView
+        v-if="selectedClient"
+        :client="selectedClient"
+        @back="selectedClient = null"
+        @toggle-block="toggleBlockClient"
+        @delete-client="deleteClient"
+        @notify="notify"
+    />
 
     <!-- Список клиентов или заблокированных -->
     <template v-else>
@@ -144,7 +40,7 @@
         <div class="col-12 col-md-6 col-xl-4">
           <div class="panel-card kpi-figma-card">
             <div class="kpi-figma-title">Новые пользователи</div>
-            <div class="kpi-figma-num">{{ hasData ? '35620' : '0' }}</div>
+            <div class="kpi-figma-num">{{ hasData ? animatedKpi.newUsers : 0 }}</div>
             <span class="trend-badge trend-up" v-if="hasData">↑ 10% от предыдущего периода</span>
             <span class="trend-badge trend-neutral" v-else>↑↓ 0% от предыдущего периода</span>
           </div>
@@ -153,7 +49,7 @@
         <div class="col-12 col-md-6 col-xl-4">
           <div class="panel-card kpi-figma-card">
             <div class="kpi-figma-title">Абонемент</div>
-            <div class="kpi-figma-num">{{ hasData ? '340' : '0' }}</div>
+            <div class="kpi-figma-num">{{ hasData ? animatedKpi.subscriptions : 0 }}</div>
             <span class="trend-badge trend-up" v-if="hasData">↑ 15% от предыдущего периода</span>
             <span class="trend-badge trend-neutral" v-else>↑↓ 0% от предыдущего периода</span>
           </div>
@@ -162,7 +58,7 @@
         <div class="col-12 col-md-6 col-xl-4">
           <div class="panel-card kpi-figma-card">
             <div class="kpi-figma-title">Курсы индивидуальные</div>
-            <div class="kpi-figma-num">{{ hasData ? '520' : '0' }}</div>
+            <div class="kpi-figma-num">{{ hasData ? animatedKpi.individualCourses : 0 }}</div>
             <span class="trend-badge trend-up" v-if="hasData">↑ 15% от предыдущего периода</span>
             <span class="trend-badge trend-neutral" v-else>↑↓ 0% от предыдущего периода</span>
           </div>
@@ -171,7 +67,7 @@
         <div class="col-12 col-md-6 col-xl-4">
           <div class="panel-card kpi-figma-card">
             <div class="kpi-figma-title">Курсы групповые</div>
-            <div class="kpi-figma-num">{{ hasData ? '489' : '0' }}</div>
+            <div class="kpi-figma-num">{{ hasData ? animatedKpi.groupCourses : 0 }}</div>
             <span class="trend-badge trend-down" v-if="hasData">↓ -5% от предыдущего периода</span>
             <span class="trend-badge trend-neutral" v-else>↑↓ 0% от предыдущего периода</span>
           </div>
@@ -180,7 +76,7 @@
         <div class="col-12 col-md-6 col-xl-4">
           <div class="panel-card kpi-figma-card">
             <div class="kpi-figma-title">Услуги</div>
-            <div class="kpi-figma-num">{{ hasData ? '15022' : '0' }}</div>
+            <div class="kpi-figma-num">{{ hasData ? animatedKpi.services : 0 }}</div>
             <span class="trend-badge trend-down" v-if="hasData">↓ 10% от предыдущего периода</span>
             <span class="trend-badge trend-neutral" v-else>↑↓ 0% от предыдущего периода</span>
           </div>
@@ -188,7 +84,7 @@
       </div>
 
       <!-- Поиск, фильтр заблокированных и таблица -->
-      <div class="panel-card">
+      <div class="panel-card table-panel-card">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
           <input
               v-model="searchQuery"
@@ -211,17 +107,29 @@
           <table class="clients-table w-100">
             <thead>
             <tr>
-              <th>ФИО ↕</th>
-              <th>Телефон ↕</th>
-              <th>Статус ↕</th>
-              <th>Абонемент ↕</th>
-              <th>Курсы ↕</th>
-              <th>Услуги ↕</th>
+              <th class="sortable-th" @click="toggleSort('name')">
+                ФИО <span class="sort-arrow">{{ getSortArrow('name') }}</span>
+              </th>
+              <th class="sortable-th" @click="toggleSort('phone')">
+                Телефон <span class="sort-arrow">{{ getSortArrow('phone') }}</span>
+              </th>
+              <th class="sortable-th" @click="toggleSort('status')">
+                Статус <span class="sort-arrow">{{ getSortArrow('status') }}</span>
+              </th>
+              <th class="sortable-th" @click="toggleSort('subscriptionCount')">
+                Абонемент <span class="sort-arrow">{{ getSortArrow('subscriptionCount') }}</span>
+              </th>
+              <th class="sortable-th" @click="toggleSort('courseType')">
+                Курсы <span class="sort-arrow">{{ getSortArrow('courseType') }}</span>
+              </th>
+              <th class="sortable-th" @click="toggleSort('services')">
+                Услуги <span class="sort-arrow">{{ getSortArrow('services') }}</span>
+              </th>
             </tr>
             </thead>
             <tbody>
             <tr
-                v-for="client in filteredClients"
+                v-for="client in sortedAndFilteredClients"
                 :key="client.id"
                 class="client-row"
                 @click="selectedClient = client"
@@ -251,7 +159,7 @@
                 </div>
               </td>
             </tr>
-            <tr v-if="filteredClients.length === 0">
+            <tr v-if="sortedAndFilteredClients.length === 0">
               <td colspan="6" class="text-center text-secondary py-4">
                 Клиенты не найдены
               </td>
@@ -264,7 +172,15 @@
           <div>
             Общее количество пользователей:
             <span class="lime-text fw-semibold">
-              {{ showBlockedOnly ? '542' : hasData ? '2504' : '0' }}
+              {{
+                searchQuery.trim()
+                    ? sortedAndFilteredClients.length
+                    : showBlockedOnly
+                        ? '542'
+                        : hasData
+                            ? '2504'
+                            : '0'
+              }}
             </span>
           </div>
           <div class="pagination-bar">
@@ -338,134 +254,18 @@
       </div>
     </div>
 
-    <!-- Модалка добавления услуги или курса клиенту -->
-    <div v-if="showAddServiceModal" class="modal-backdrop" @click.self="showAddServiceModal = false">
-      <div class="modal-card service-modal">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div class="small text-secondary text-uppercase">
-            <div>НАЛИЧНЫЕ</div>
-            <div class="mt-1">БОНУСЫ</div>
-          </div>
-          <div class="small fw-bold text-end">
-            <div class="lime-text">500 TJS</div>
-            <div class="lime-text mt-1">100</div>
-          </div>
-        </div>
-
-        <!-- Переключатель Услуги / Курсы -->
-        <div class="mode-switch mb-3">
-          <button
-              type="button"
-              :class="['mode-btn', { active: orderTab === 'services' }]"
-              @click="switchOrderTab('services')"
-          >
-            Услуги
-          </button>
-          <button
-              type="button"
-              :class="['mode-btn', { active: orderTab === 'courses' }]"
-              @click="switchOrderTab('courses')"
-          >
-            Курсы
-          </button>
-        </div>
-
-        <!-- Режим «Услуги» -->
-        <template v-if="orderTab === 'services'">
-          <div class="mb-2">
-            <label class="form-label small lime-text mb-1">Услуга</label>
-            <select v-model="serviceForm.service" class="dark-input">
-              <option value="">Услуга</option>
-              <option value="Массаж">Массаж (-5%)</option>
-              <option value="Йога">Йога</option>
-              <option value="Танцы">Танцы</option>
-            </select>
-          </div>
-
-          <div class="mb-2">
-            <label class="form-label small text-secondary mb-1">Количество</label>
-            <input
-                v-model.number="serviceForm.qty"
-                type="number"
-                min="0"
-                class="dark-input"
-                placeholder="Количество"
-            />
-          </div>
-        </template>
-
-        <!-- Режим «Курсы» -->
-        <template v-else>
-          <div class="mb-2">
-            <label class="form-label small lime-text mb-1">Курсы</label>
-            <select v-model="courseForm.course" class="dark-input">
-              <option value="">Курсы</option>
-              <option value="Кардио нагрузки">Кардио нагрузки</option>
-              <option value="Кардио нагрузки, Групповой">Кардио нагрузки, Групповой</option>
-              <option value="Кардио">Кардио</option>
-              <option value="Кардио, Групповой">Кардио, Групповой</option>
-            </select>
-          </div>
-        </template>
-
-        <!-- Оплата бонусами -->
-        <div class="mb-3">
-          <label class="form-label small lime-text mb-1">Оплата бонусами</label>
-          <input
-              v-model.number="activeBonusInput"
-              type="number"
-              min="0"
-              max="100"
-              class="dark-input"
-              placeholder="Бонусы"
-          />
-        </div>
-
-        <!-- Итоговый расчёт -->
-        <div class="summary-box small mb-3">
-          <div class="d-flex justify-content-between text-secondary mb-1">
-            <span>Сумма без скидки</span>
-            <span>{{ formatMoney(rawTotal) }} TJS</span>
-          </div>
-          <div class="d-flex justify-content-between text-secondary mb-1">
-            <span>Сумма скидки</span>
-            <span>{{ formatMoney(discountAmount) }} TJS</span>
-          </div>
-          <div class="d-flex justify-content-between text-secondary mb-1">
-            <span>Оплата бонусами</span>
-            <span>{{ activeBonus > 0 ? `${activeBonus} Б` : '' }}</span>
-          </div>
-          <div class="d-flex justify-content-between text-secondary mb-2">
-            <span>Получение бонусов</span>
-            <span>{{ earnedBonuses > 0 ? `+${earnedBonuses} Б` : '' }}</span>
-          </div>
-          <div class="d-flex justify-content-between fw-bold pt-1">
-            <span>ИТОГО</span>
-            <span class="lime-text">={{ formatMoney(finalTotal) }} TJS</span>
-          </div>
-        </div>
-
-        <div class="d-flex justify-content-end gap-2">
-          <button type="button" class="btn-dark-outline" @click="showAddServiceModal = false">Отмена</button>
-          <button
-              type="button"
-              :class="['btn-lime', { 'btn-disabled': !canConfirmOrder }]"
-              :disabled="!canConfirmOrder"
-              @click="confirmAddOrder"
-          >
-            Добавить
-          </button>
-        </div>
-      </div>
-    </div>
-
     <div v-if="toastText" class="toast-notice">{{ toastText }}</div>
   </div>
 </template>
 
 <script>
+import ClientProfileView from './ClientProfileView.vue';
+
 export default {
   name: 'ClientsView',
+  components: {
+    ClientProfileView,
+  },
   props: {
     hasData: {
       type: Boolean,
@@ -475,12 +275,20 @@ export default {
   data() {
     return {
       searchQuery: '',
+      sortKey: '',
+      sortDir: 'asc',
       showBlockedOnly: false,
       selectedClient: null,
       showAddModal: false,
-      showAddServiceModal: false,
-      orderTab: 'services',
       toastText: '',
+      animatedKpi: {
+        newUsers: 0,
+        subscriptions: 0,
+        individualCourses: 0,
+        groupCourses: 0,
+        services: 0,
+      },
+      kpiRafIds: {},
       newClient: {
         firstName: '',
         lastName: '',
@@ -490,15 +298,6 @@ export default {
         age: '',
         height: '',
         weight: '',
-      },
-      serviceForm: {
-        service: '',
-        qty: '',
-        bonus: '',
-      },
-      courseForm: {
-        course: '',
-        bonus: '',
       },
       clients: [
         {
@@ -562,84 +361,127 @@ export default {
     };
   },
   computed: {
-    filteredClients() {
+    sortedAndFilteredClients() {
       const q = this.searchQuery.trim().toLowerCase();
-      return this.clients.filter((c) => {
+      const qDigits = q.replace(/\D/g, '');
+
+      const list = this.clients.filter((c) => {
         if (this.showBlockedOnly && !c.blocked) return false;
         if (!this.showBlockedOnly && c.blocked) return false;
         if (!q) return true;
+
+        const nameMatch = String(c.name || '').toLowerCase().includes(q);
+        const phoneStr = String(c.phone || '').toLowerCase();
+        const phoneDigits = phoneStr.replace(/\D/g, '');
+        const phoneMatch =
+            phoneStr.includes(q) || (qDigits.length > 0 && phoneDigits.includes(qDigits));
+        const statusMatch = String(c.status || '').toLowerCase().includes(q);
+        const courseMatch = String(c.courseType || '').toLowerCase().includes(q);
+        const subMatch = String(c.subscriptionCount ?? '').toLowerCase().includes(q);
+        const servicesSum = (c.serviceBadges || []).reduce(
+            (acc, b) => acc + (Number(b.value) || 0),
+            0
+        );
+        const servicesMatch = String(servicesSum).includes(q);
+
         return (
-            c.name.toLowerCase().includes(q) ||
-            c.phone.toLowerCase().includes(q) ||
-            c.status.toLowerCase().includes(q) ||
-            c.courseType.toLowerCase().includes(q)
+            nameMatch ||
+            phoneMatch ||
+            statusMatch ||
+            courseMatch ||
+            subMatch ||
+            servicesMatch
         );
       });
-    },
-    activeBonusInput: {
-      get() {
-        return this.orderTab === 'services' ? this.serviceForm.bonus : this.courseForm.bonus;
-      },
-      set(val) {
-        if (this.orderTab === 'services') {
-          this.serviceForm.bonus = val;
-        } else {
-          this.courseForm.bonus = val;
+
+      if (!this.sortKey) return list;
+
+      const statusRank = { bronze: 1, silver: 2, gold: 3 };
+      const dir = this.sortDir === 'asc' ? 1 : -1;
+
+      return [...list].sort((a, b) => {
+        if (this.sortKey === 'subscriptionCount') {
+          return ((Number(a.subscriptionCount) || 0) - (Number(b.subscriptionCount) || 0)) * dir;
         }
-      },
-    },
-    activeBonus() {
-      const n = Number(this.activeBonusInput) || 0;
-      return Math.max(0, Math.min(100, n));
-    },
-    rawTotal() {
-      if (this.orderTab === 'services') {
-        if (!this.serviceForm.service) return 0;
-        const qty = Math.max(0, Number(this.serviceForm.qty) || 0);
-        return qty * 200;
-      }
-      if (!this.courseForm.course) return 0;
-      return 350;
-    },
-    discountAmount() {
-      if (this.orderTab === 'services' && this.serviceForm.service === 'Массаж') {
-        return Math.round(this.rawTotal * 0.05);
-      }
-      return 0;
-    },
-    finalTotal() {
-      return Math.max(0, this.rawTotal - this.discountAmount - this.activeBonus);
-    },
-    earnedBonuses() {
-      return this.finalTotal > 0 ? Math.floor(this.finalTotal * 0.05) : 0;
-    },
-    canConfirmOrder() {
-      if (this.orderTab === 'services') {
-        return Boolean(this.serviceForm.service) && (Number(this.serviceForm.qty) || 0) >= 1;
-      }
-      return Boolean(this.courseForm.course);
+
+        if (this.sortKey === 'services') {
+          const sumA = (a.serviceBadges || []).reduce((s, item) => s + (Number(item.value) || 0), 0);
+          const sumB = (b.serviceBadges || []).reduce((s, item) => s + (Number(item.value) || 0), 0);
+          return (sumA - sumB) * dir;
+        }
+
+        if (this.sortKey === 'status') {
+          const rA = statusRank[String(a.status || '').toLowerCase()] || 0;
+          const rB = statusRank[String(b.status || '').toLowerCase()] || 0;
+          return (rA - rB) * dir;
+        }
+
+        if (this.sortKey === 'phone') {
+          const pA = String(a.phone || '').replace(/\D/g, '');
+          const pB = String(b.phone || '').replace(/\D/g, '');
+          return pA.localeCompare(pB, 'ru', { numeric: true }) * dir;
+        }
+
+        const valA = String(a[this.sortKey] || '').toLowerCase();
+        const valB = String(b[this.sortKey] || '').toLowerCase();
+        return valA.localeCompare(valB, 'ru') * dir;
+      });
     },
   },
+  mounted() {
+    this.animateAllKpiOnLoad();
+  },
+  beforeUnmount() {
+    Object.values(this.kpiRafIds).forEach((id) => {
+      if (id) cancelAnimationFrame(id);
+    });
+  },
   methods: {
-    formatMoney(val) {
-      return Number(val || 0).toFixed(2);
+    toggleSort(key) {
+      if (this.sortKey !== key) {
+        this.sortKey = key;
+        this.sortDir = 'asc';
+      } else if (this.sortDir === 'asc') {
+        this.sortDir = 'desc';
+      } else {
+        this.sortKey = '';
+        this.sortDir = 'asc';
+      }
     },
-    openAddModalForClient() {
-      this.orderTab = 'services';
-      this.serviceForm = { service: '', qty: '', bonus: '' };
-      this.courseForm = { course: '', bonus: '' };
-      this.showAddServiceModal = true;
+    getSortArrow(key) {
+      if (this.sortKey !== key) return '↕';
+      return this.sortDir === 'asc' ? '↑' : '↓';
     },
-    switchOrderTab(tab) {
-      this.orderTab = tab;
+    animateAllKpiOnLoad() {
+      if (!this.hasData) return;
+      this.animateKpiValue('newUsers', 35620);
+      this.animateKpiValue('subscriptions', 340);
+      this.animateKpiValue('individualCourses', 520);
+      this.animateKpiValue('groupCourses', 489);
+      this.animateKpiValue('services', 15022);
     },
-    getInitials(name) {
-      return name
-          .split(' ')
-          .slice(0, 2)
-          .map((part) => part[0])
-          .join('')
-          .toUpperCase();
+    animateKpiValue(field, target) {
+      if (this.kpiRafIds[field]) {
+        cancelAnimationFrame(this.kpiRafIds[field]);
+      }
+
+      const duration = 700;
+      const startTime = performance.now();
+      this.animatedKpi[field] = 0;
+
+      const step = (now) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        this.animatedKpi[field] = Math.round(target * eased);
+
+        if (progress < 1) {
+          this.kpiRafIds[field] = requestAnimationFrame(step);
+        } else {
+          this.animatedKpi[field] = target;
+        }
+      };
+
+      this.kpiRafIds[field] = requestAnimationFrame(step);
     },
     highlightMatch(text) {
       const q = this.searchQuery.trim();
@@ -680,20 +522,11 @@ export default {
     },
     toggleBlockClient(client) {
       client.blocked = !client.blocked;
-      this.notify(client.blocked ? 'Клиент заблокирован' : 'Клиент разблокирован');
-      this.selectedClient = null;
     },
-    confirmAddOrder() {
-      if (!this.canConfirmOrder) return;
-      if (this.orderTab === 'courses' && this.selectedClient) {
-        this.selectedClient.courseType = this.courseForm.course;
-      }
-      this.showAddServiceModal = false;
-      this.notify(
-          this.orderTab === 'services'
-              ? 'Услуга успешно добавлена в список пользователя'
-              : 'Курс успешно добавлен пользователю'
-      );
+    deleteClient(client) {
+      this.clients = this.clients.filter((c) => c.id !== client.id);
+      this.selectedClient = null;
+      this.notify('Клиент удалён');
     },
     notify(msg) {
       this.toastText = msg;
@@ -724,6 +557,12 @@ export default {
   padding: 10px 22px;
   font-size: 14px;
   font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.add-client-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(200, 255, 0, 0.25);
 }
 
 .panel-card {
@@ -733,11 +572,27 @@ export default {
   padding: 24px 28px;
 }
 
+.table-panel-card {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.table-panel-card:hover {
+  border-color: rgba(200, 255, 0, 0.45);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(200, 255, 0, 0.08);
+}
+
 .kpi-figma-card {
   min-height: 190px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.kpi-figma-card:hover {
+  transform: translateY(-6px);
+  border-color: #c8ff00;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(200, 255, 0, 0.14);
 }
 
 .kpi-figma-title {
@@ -756,6 +611,7 @@ export default {
   letter-spacing: 0.005em;
   color: #ffffff;
   margin: 14px 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .trend-badge {
@@ -786,10 +642,6 @@ export default {
   color: #c8ff00;
 }
 
-.bronze-title {
-  color: #d97706;
-}
-
 .btn-lime {
   background: #c8ff00;
   color: #0c0d0c;
@@ -799,13 +651,6 @@ export default {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-}
-
-.btn-lime.btn-disabled,
-.btn-lime:disabled {
-  background: #2a2d2a;
-  color: #6b7280;
-  cursor: not-allowed;
 }
 
 .btn-dark-outline {
@@ -836,6 +681,14 @@ export default {
   padding: 9px 14px;
   font-size: 14px;
   min-width: 260px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-input:hover,
+.search-input:focus {
+  outline: none;
+  border-color: #c8ff00;
+  box-shadow: 0 0 12px rgba(200, 255, 0, 0.12);
 }
 
 .link-muted {
@@ -845,6 +698,11 @@ export default {
   font-size: 13px;
   text-decoration: underline;
   cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.link-muted:hover {
+  color: #c8ff00;
 }
 
 .clients-table th {
@@ -855,6 +713,26 @@ export default {
   padding: 11px 14px;
   border-bottom: 1px solid #222522;
   white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.clients-table th:hover {
+  color: #ffffff;
+}
+
+.sortable-th {
+  cursor: pointer;
+  user-select: none;
+}
+
+.sortable-th:hover .sort-arrow {
+  color: #c8ff00;
+}
+
+.sort-arrow {
+  margin-left: 4px;
+  font-size: 12px;
+  color: #9ca3af;
 }
 
 .clients-table td {
@@ -865,6 +743,7 @@ export default {
   font-weight: 400;
   line-height: 1.3;
   white-space: nowrap;
+  transition: transform 0.22s ease, color 0.22s ease;
 }
 
 .client-name-cell {
@@ -874,10 +753,20 @@ export default {
 
 .client-row {
   cursor: pointer;
+  transition: background-color 0.22s ease;
 }
 
 .client-row:hover {
-  background: #191c19;
+  background: #1b1f1b;
+}
+
+.client-row:hover td:first-child {
+  transform: translateX(6px);
+  color: #c8ff00;
+}
+
+.client-row:hover .count-dot {
+  transform: scale(1.12);
 }
 
 :deep(.search-mark) {
@@ -913,6 +802,7 @@ export default {
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
+  transition: transform 0.2s ease;
 }
 
 .count-dot.lime {
@@ -941,82 +831,23 @@ export default {
 }
 
 .page-num {
+  display: inline-block;
   padding: 4px 8px;
   border-radius: 6px;
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.page-num:not(.active):hover {
+  background: #222622;
+  color: #c8ff00;
+  transform: translateY(-2px);
 }
 
 .page-num.active {
   background: #c8ff00;
   color: #0c0d0c;
   font-weight: 700;
-}
-
-.profile-avatar {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: #232722;
-  border: 1px solid #c8ff00;
-  color: #c8ff00;
-  font-size: 18px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.profile-name {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.profile-metric {
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.profile-stat-label {
-  font-size: 15px;
-  color: #9ca3af;
-}
-
-.profile-stat-num {
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.profile-section-title {
-  font-size: 22px;
-  font-weight: 600;
-}
-
-.bonus-card {
-  border-radius: 14px;
-  padding: 20px;
-  border: 1px solid #2b2f2b;
-}
-
-.bronze-card {
-  background: linear-gradient(135deg, #272219, #141614);
-}
-
-.dark-card {
-  background: linear-gradient(135deg, #1b2414, #141614);
-}
-
-.kcal-ring {
-  width: 82px;
-  height: 82px;
-  border-radius: 50%;
-  border: 5px solid #f97316;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
 
 .modal-backdrop {
@@ -1037,32 +868,6 @@ export default {
   padding: 20px;
   width: 360px;
   max-width: 100%;
-}
-
-.mode-switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: #0e100e;
-  border: 1px solid #262926;
-  border-radius: 8px;
-  padding: 3px;
-  gap: 4px;
-}
-
-.mode-btn {
-  background: transparent;
-  border: none;
-  color: #9ca3af;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 7px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.mode-btn.active {
-  background: #2c2f2c;
-  color: #ffffff;
 }
 
 .dark-input {

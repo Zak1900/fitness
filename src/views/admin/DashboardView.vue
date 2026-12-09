@@ -112,7 +112,7 @@
 
         <template v-if="activeTab === 'dashboard'">
           <!-- Верхний ряд KPI -->
-          <section class="row g-3 mb-3 kpi-top-group">
+          <section class="row section-gap-70 kpi-top-group">
             <div class="col-12 col-md-6">
               <article
                   class="card kpi-card clickable h-100"
@@ -122,7 +122,7 @@
                 <div class="card-label">Продажа</div>
                 <div class="kpi-row d-flex align-items-center justify-content-between gap-3">
                   <div class="kpi-left">
-                    <div class="kpi-num">{{ kpi.sales }}</div>
+                    <div class="kpi-num">{{ hasData ? animatedKpi.sales : 0 }}</div>
                     <span class="badge-trend positive" v-if="hasData">↑ 15% от предыдущего периода</span>
                     <span class="badge-trend neutral" v-else>↑↓ 0% от предыдущего периода</span>
                   </div>
@@ -154,7 +154,7 @@
                 <div class="card-label">Выручка</div>
                 <div class="kpi-row d-flex align-items-center justify-content-between gap-3">
                   <div class="kpi-left">
-                    <div class="kpi-num">{{ kpi.revenue }} TJS</div>
+                    <div class="kpi-num">{{ hasData ? `${animatedKpi.revenue} TJS` : '0 TJS' }}</div>
                     <span class="badge-trend positive" v-if="hasData">↑ 18% от предыдущего периода</span>
                     <span class="badge-trend neutral" v-else>↑↓ 0% от предыдущего периода</span>
                   </div>
@@ -183,11 +183,11 @@
           </section>
 
           <!-- Второй ряд KPI -->
-          <section class="row g-3 mb-3">
+          <section class="row section-gap-70">
             <div class="col-12 col-md-6 col-lg-4">
               <article class="card kpi-card h-100">
                 <div class="card-label">Пользователи iOS</div>
-                <div class="kpi-num">{{ kpi.ios }}</div>
+                <div class="kpi-num">{{ hasData ? animatedKpi.ios : 0 }}</div>
                 <span class="badge-trend positive" v-if="hasData">↑ 10% от предыдущего периода</span>
                 <span class="badge-trend neutral" v-else>↑↓ 0% от предыдущего периода</span>
               </article>
@@ -196,7 +196,7 @@
             <div class="col-12 col-md-6 col-lg-4">
               <article class="card kpi-card h-100">
                 <div class="card-label">Пользователи Android</div>
-                <div class="kpi-num">{{ kpi.android }}</div>
+                <div class="kpi-num">{{ hasData ? animatedKpi.android : 0 }}</div>
                 <span class="badge-trend positive" v-if="hasData">↑ 9% от предыдущего периода</span>
                 <span class="badge-trend neutral" v-else>↑↓ 0% от предыдущего периода</span>
               </article>
@@ -205,7 +205,7 @@
             <div class="col-12 col-md-6 col-lg-4">
               <article class="card kpi-card h-100">
                 <div class="card-label">Мужчины</div>
-                <div class="kpi-num">{{ kpi.men }}</div>
+                <div class="kpi-num">{{ hasData ? animatedKpi.men : 0 }}</div>
                 <span class="badge-trend positive" v-if="hasData">↑ 5% от предыдущего периода</span>
                 <span class="badge-trend neutral" v-else>↑↓ 0% от предыдущего периода</span>
               </article>
@@ -213,11 +213,11 @@
           </section>
 
           <!-- Карточка Женщины -->
-          <section class="row g-4 mb-7">
+          <section class="row section-gap-70">
             <div class="col-12 col-md-6 col-lg-4">
               <article class="card kpi-card h-100">
                 <div class="card-label">Женщины</div>
-                <div class="kpi-num">{{ kpi.women }}</div>
+                <div class="kpi-num">{{ hasData ? animatedKpi.women : 0 }}</div>
                 <span class="badge-trend positive" v-if="hasData">↑ 12% от предыдущего периода</span>
                 <span class="badge-trend neutral" v-else>↑↓ 0% от предыдущего периода</span>
               </article>
@@ -225,7 +225,7 @@
           </section>
 
           <!-- Многолинейный график продаж и категорий -->
-          <section class="card chart-card mb-4">
+          <section class="card chart-card chart-card-hover-anim section-gap-70">
             <div class="legend-row d-flex flex-wrap gap-3 mb-3">
               <button
                   v-for="series in legendItems"
@@ -292,7 +292,7 @@
           </section>
 
           <!-- Нагруженность зала -->
-          <section class="card load-card mb-7">
+          <section class="card load-card load-card-hover-anim section-gap-70">
             <div class="load-top d-flex flex-wrap align-items-start justify-content-between gap-4 mb-3">
               <h2 class="load-title m-0">Загруженность зала</h2>
 
@@ -336,7 +336,7 @@
           </section>
 
           <!-- Расписание -->
-          <section class="card schedule-card">
+          <section class="card schedule-card schedule-card-hover-anim section-gap-70">
             <div class="schedule-top d-flex align-items-center justify-content-between gap-3 mb-4">
               <h2 class="schedule-title m-0">Расписание</h2>
 
@@ -383,7 +383,7 @@
                       v-for="col in scheduleDays"
                       :key="col.date"
                       type="button"
-                      class="day-col-btn"
+                      class="day-col-btn schedule-day-hover-anim"
                       :class="{ active: activeScheduleDay === col.date }"
                       @click="activeScheduleDay = col.date"
                   >
@@ -415,7 +415,7 @@
                   ></div>
 
                   <!-- Карточка группового курса -->
-                  <div v-if="hasData && isTrainerSelected(1)" class="figma-course-card">
+                  <div v-if="hasData && isTrainerSelected(1)" class="figma-course-card schedule-course-hover-anim">
                     <div class="course-card-head">
                       <span class="course-card-title">Курс групповой</span>
                       <span class="course-card-count">10</span>
@@ -428,7 +428,7 @@
                     <div
                         v-for="(att, idx) in attendeesList"
                         :key="att.id"
-                        class="attendee-pill"
+                        class="attendee-pill schedule-pill-hover-anim"
                     >
                       <span class="mini-avatar">{{ att.initials }}</span>
                       <span class="attendee-name">{{ att.name }}</span>
@@ -437,15 +437,30 @@
                   </div>
 
                   <!-- Круглые аватары в слотах -->
-                  <span v-if="hasData && isTrainerSelected(2)" class="slot-avatar av-1">РГ</span>
-                  <span v-if="hasData && isTrainerSelected(3)" class="slot-avatar av-2">МК</span>
-                  <span v-if="hasData && isTrainerSelected(1)" class="slot-avatar av-3">АР</span>
+                  <span v-if="hasData && isTrainerSelected(2)" class="slot-avatar av-1 schedule-avatar-hover-anim">РГ</span>
+                  <span v-if="hasData && isTrainerSelected(3)" class="slot-avatar av-2 schedule-avatar-hover-anim">МК</span>
+                  <span v-if="hasData && isTrainerSelected(1)" class="slot-avatar av-3 schedule-avatar-hover-anim">АР</span>
                 </div>
               </div>
             </div>
 
             <!-- Нижние кнопки действий -->
-
+            <div class="schedule-actions d-flex flex-wrap justify-content-end gap-2 mt-4">
+              <button
+                  type="button"
+                  class="btn-transfer-course"
+                  @click="transferCourse"
+              >
+                Перенести курс
+              </button>
+              <button
+                  type="button"
+                  class="btn-transfer-all"
+                  @click="transferAllCourses"
+              >
+                Перенести все курсы
+              </button>
+            </div>
           </section>
         </template>
 
@@ -501,27 +516,7 @@
     </div>
 
     <div v-if="toastMessage" class="toast-box">{{ toastMessage }}</div>
-
-    <div class="container">
-    <div class="schedule-bottom-actions d-flex flex-wrap justify-content-end gap-3 mt-4">
-      <button
-          type="button"
-          class="btn-outline-lime"
-          @click="notify('Курс выбран для переноса')"
-      >
-        Перенести курс
-      </button>
-      <button
-          type="button"
-          class="btn-outline-lime"
-          @click="notify('Все курсы перенесены')"
-      >
-        Перенести все курсы
-      </button>
-    </div>
-    </div>
   </div>
-
 </template>
 
 <script>
@@ -548,6 +543,15 @@ export default {
       toastMessage: '',
       showTrainerMenu: true,
       activeScheduleDay: '10',
+      animatedKpi: {
+        sales: 0,
+        revenue: 0,
+        ios: 0,
+        android: 0,
+        men: 0,
+        women: 0,
+      },
+      kpiRafIds: {},
       navTabs: [
         { key: 'dashboard', label: 'Главная' },
         { key: 'clients', label: 'Клиенты' },
@@ -622,28 +626,64 @@ export default {
       const safeIdx = idx >= 0 ? idx : 1;
       return `calc(${(safeIdx + 0.5) * (100 / this.scheduleDays.length)}%)`;
     },
-    kpi() {
-      if (!this.hasData) {
-        return {
-          sales: '0',
-          revenue: '0',
-          ios: '0',
-          android: '0',
-          men: '0',
-          women: '0',
-        };
+  },
+  mounted() {
+    this.animateAllKpiOnLoad();
+  },
+  beforeUnmount() {
+    Object.values(this.kpiRafIds).forEach((id) => {
+      if (id) cancelAnimationFrame(id);
+    });
+  },
+  watch: {
+    activeTab(newTab) {
+      if (newTab === 'dashboard') {
+        this.$nextTick(() => {
+          this.animateAllKpiOnLoad();
+        });
       }
-      return {
-        sales: '15000',
-        revenue: '122523',
-        ios: '35620',
-        android: '35620',
-        men: '11465',
-        women: '35620',
-      };
+    },
+    hasData(newVal) {
+      if (newVal && this.activeTab === 'dashboard') {
+        this.$nextTick(() => {
+          this.animateAllKpiOnLoad();
+        });
+      }
     },
   },
   methods: {
+    animateAllKpiOnLoad() {
+      if (!this.hasData) return;
+      this.animateKpiValue('sales', 15000);
+      this.animateKpiValue('revenue', 122523);
+      this.animateKpiValue('ios', 35620);
+      this.animateKpiValue('android', 35620);
+      this.animateKpiValue('men', 11465);
+      this.animateKpiValue('women', 35620);
+    },
+    animateKpiValue(field, target) {
+      if (this.kpiRafIds[field]) {
+        cancelAnimationFrame(this.kpiRafIds[field]);
+      }
+
+      const duration = 700;
+      const startTime = performance.now();
+      this.animatedKpi[field] = 0;
+
+      const step = (now) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        this.animatedKpi[field] = Math.round(target * eased);
+
+        if (progress < 1) {
+          this.kpiRafIds[field] = requestAnimationFrame(step);
+        } else {
+          this.animatedKpi[field] = target;
+        }
+      };
+
+      this.kpiRafIds[field] = requestAnimationFrame(step);
+    },
     selectTab(key) {
       this.activeTab = key;
       this.showSubscription = false;
@@ -668,6 +708,12 @@ export default {
       } else {
         this.selectedTrainers = this.trainers.map((t) => t.id);
       }
+    },
+    transferCourse() {
+      this.notify(`Курс перенесён на ${this.activeScheduleDay} число`);
+    },
+    transferAllCourses() {
+      this.notify(`Все курсы перенесены на ${this.activeScheduleDay} число`);
     },
     notify(msg) {
       this.toastMessage = msg;
@@ -778,6 +824,17 @@ export default {
   border-color: #c8ff00;
 }
 
+.row.section-gap-70 {
+  --bs-gutter-x: 20px;
+  --bs-gutter-y: 20px;
+  margin-bottom: 20px !important;
+}
+
+.card.section-gap-70 {
+  margin-bottom: 70px !important;
+  margin-top: 70px;
+}
+
 .card {
   background: #141614;
   border: 1px solid #222522;
@@ -791,13 +848,18 @@ export default {
   min-height: 190px;
 }
 
-.kpi-card.clickable {
-  cursor: pointer;
-  transition: border-color 0.2s;
+.kpi-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.kpi-card.clickable:hover {
+.kpi-card:hover {
+  transform: translateY(-6px);
   border-color: #c8ff00;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(200, 255, 0, 0.14);
+}
+
+.kpi-card.clickable {
+  cursor: pointer;
 }
 
 .card-label {
@@ -821,6 +883,7 @@ export default {
   line-height: 1;
   letter-spacing: 0.005em;
   margin-bottom: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 .spark {
@@ -880,8 +943,30 @@ export default {
   font-size: 11px;
 }
 
+/* Отдельный класс анимации для блока графика */
+.chart-card-hover-anim {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.chart-card-hover-anim:hover {
+  transform: translateY(-6px);
+  border-color: #c8ff00;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(200, 255, 0, 0.14);
+}
+
 .load-card {
   min-height: 513px;
+}
+
+/* Отдельный класс анимации для блока загруженности зала */
+.load-card-hover-anim {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.load-card-hover-anim:hover {
+  transform: translateY(-6px);
+  border-color: #c8ff00;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(200, 255, 0, 0.14);
 }
 
 .load-title {
@@ -920,6 +1005,17 @@ export default {
   min-height: 900px;
 }
 
+/* Отдельный класс анимации для блока расписания */
+.schedule-card-hover-anim {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.schedule-card-hover-anim:hover {
+  transform: translateY(-6px);
+  border-color: #c8ff00;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(200, 255, 0, 0.14);
+}
+
 .schedule-title {
   font-family: 'Montserrat', sans-serif;
   font-size: 28px;
@@ -943,6 +1039,12 @@ export default {
   align-items: center;
   gap: 10px;
   cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.trainer-filter-btn:hover {
+  border-color: #c8ff00;
+  background: #1f231f;
 }
 
 .trainer-popover {
@@ -1048,6 +1150,16 @@ export default {
   border-radius: 8px;
 }
 
+/* Отдельный класс анимации дней в расписании */
+.schedule-day-hover-anim {
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.schedule-day-hover-anim:hover {
+  transform: translateY(-3px);
+  background: rgba(200, 255, 0, 0.08);
+}
+
 .day-num {
   font-family: 'Montserrat', sans-serif;
   font-size: 20px;
@@ -1118,54 +1230,85 @@ export default {
   color: #111311;
   border-radius: 10px;
   padding: 10px 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  z-index: 3;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+
+/* Отдельный класс анимации карточки курса */
+.schedule-course-hover-anim {
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.schedule-course-hover-anim:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(245, 158, 11, 0.35);
 }
 
 .course-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.course-card-title {
   font-size: 13px;
+  font-weight: 600;
+  color: #111311;
+}
+
+.course-card-count {
+  font-size: 12px;
   font-weight: 700;
-  margin-bottom: 2px;
+  color: #111311;
 }
 
 .course-card-trainer {
-  font-size: 11px;
-  font-weight: 500;
-  opacity: 0.9;
+  font-size: 12px;
+  color: #1f2937;
 }
 
 .attendees-stack {
   position: absolute;
-  top: 244px;
-  left: 27%;
+  top: 255px;
+  left: 24%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  z-index: 4;
+  gap: 8px;
+  z-index: 2;
 }
 
 .attendee-pill {
-  background: #1b1e1b;
-  border: 1px solid #2f332f;
+  background: #181b18;
+  border: 1px solid #282c28;
   border-radius: 999px;
-  padding: 4px 10px 4px 6px;
+  padding: 4px 12px 4px 6px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: #e5e7eb;
 }
 
+/* Отдельный класс анимации плашек участников */
+.schedule-pill-hover-anim {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.schedule-pill-hover-anim:hover {
+  transform: translateX(4px);
+  border-color: #c8ff00;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), 0 0 10px rgba(200, 255, 0, 0.14);
+}
+
 .mini-avatar {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: #2b2f2b;
+  background: #272b27;
   color: #c8ff00;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -1173,21 +1316,21 @@ export default {
 }
 
 .attendee-check {
-  color: #9ca3af;
-  font-weight: 700;
+  color: #6b7280;
+  font-size: 11px;
 }
 
 .attendee-check.lime {
-  color: #22c55e;
+  color: #c8ff00;
 }
 
 .slot-avatar {
   position: absolute;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: #262a26;
-  border: 2px solid #c8ff00;
+  background: #232723;
+  border: 1px solid #353a35;
   color: #ffffff;
   font-size: 11px;
   font-weight: 700;
@@ -1197,59 +1340,50 @@ export default {
   z-index: 2;
 }
 
+/* Отдельный класс анимации круглых аватаров тренеров */
+.schedule-avatar-hover-anim {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.schedule-avatar-hover-anim:hover {
+  transform: scale(1.14);
+  border-color: #c8ff00;
+  box-shadow: 0 0 14px rgba(200, 255, 0, 0.25);
+}
+
 .slot-avatar.av-1 {
-  top: 95px;
-  left: 8%;
+  top: 120px;
+  right: 28%;
 }
 
 .slot-avatar.av-2 {
-  top: 285px;
-  left: 56%;
+  top: 230px;
+  right: 14%;
 }
 
 .slot-avatar.av-3 {
-  top: 395px;
-  left: 19%;
+  top: 340px;
+  right: 22%;
 }
 
-.btn-outline-lime {
-  background: transparent;
+.btn-transfer-course,
+.btn-transfer-all {
+  background: #1b1e1b;
+  color: #c8ff00;
   border: 1px solid #c8ff00;
-  color: #ffffff;
-  border-radius: 8px;
-  padding: 10px 20px;
+  border-radius: 10px;
+  padding: 10px 18px;
   font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.btn-outline-lime:hover {
-  background: rgba(200, 255, 0, 0.12);
-}
-
-.btn-primary {
-  background: #c8ff00;
-  color: #0c0d0c;
-  border: none;
-  border-radius: 8px;
-  padding: 9px 12px;
-  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.btn-secondary {
-  background: #232623;
-  color: #ffffff;
-  border: 1px solid #323632;
-  border-radius: 8px;
-  padding: 9px 12px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.empty-section {
-  color: #9ca3af;
+.btn-transfer-course:hover,
+.btn-transfer-all:hover {
+  background: #c8ff00;
+  color: #0c0d0c;
+  transform: translateY(-2px);
 }
 
 .modal-backdrop {
@@ -1260,36 +1394,38 @@ export default {
   align-items: center;
   justify-content: center;
   z-index: 50;
+  padding: 16px;
 }
 
 .modal-box {
   background: #161816;
-  border: 1px solid #2b2f2b;
-  border-radius: 14px;
-  padding: 20px;
-  width: 340px;
-  max-width: calc(100vw - 24px);
+  border: 1px solid #2b2e2b;
+  border-radius: 20px;
+  padding: 24px;
+  width: 360px;
+  max-width: 100%;
+  color: #ffffff;
 }
 
 .modal-title {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .period-tabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .period-btn {
-  background: #101210;
-  border: 1px solid #262926;
-  color: #d1d5db;
-  padding: 7px 4px;
+  background: #1e211e;
+  border: 1px solid #2b2f2b;
+  color: #9ca3af;
   border-radius: 8px;
-  font-size: 11px;
+  padding: 6px 8px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -1297,7 +1433,7 @@ export default {
   background: #c8ff00;
   color: #0c0d0c;
   border-color: #c8ff00;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .calendar-weekdays {
@@ -1305,35 +1441,52 @@ export default {
   grid-template-columns: repeat(7, 1fr);
   text-align: center;
   font-size: 11px;
-  color: #6b7280;
-  margin-bottom: 6px;
+  color: #9ca3af;
+  margin-bottom: 8px;
 }
 
 .calendar-days {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .cal-day {
   background: transparent;
   border: none;
-  color: #d1d5db;
-  height: 30px;
-  border-radius: 6px;
+  color: #e5e7eb;
+  height: 32px;
+  border-radius: 8px;
   font-size: 12px;
   cursor: pointer;
-}
-
-.cal-day:hover {
-  background: #232722;
 }
 
 .cal-day.selected {
   background: #c8ff00;
   color: #0c0d0c;
   font-weight: 700;
+}
+
+.btn-secondary {
+  background: #232722;
+  color: #d1d5db;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: #c8ff00;
+  color: #0c0d0c;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .toast-box {
@@ -1347,11 +1500,5 @@ export default {
   border-radius: 10px;
   font-size: 13px;
   z-index: 60;
-}
-
-.chart-card,
-.load-card,
-.schedule-card {
-  margin-top: 70px;
 }
 </style>
